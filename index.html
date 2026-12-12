@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><title>Meta-Trading</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2962ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232962ff'/%3E%3Cpath d='M8 4v16M16 4v16' stroke='%23fff' stroke-width='2'/%3E%3Crect x='6' y='8' width='4' height='7' fill='%23fff'/%3E%3Crect x='14' y='6' width='4' height='9' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+/* UI only - all behaviour is in app.js */
+:root{--bg:#fff;--pn:#f4f5f7;--ln:#d9dde3;--tx:#1f2430;--mut:#6b7280;--ac:#2962ff;--h:32px;color-scheme:light}
+html[data-theme=dark]{--bg:#131722;--pn:#1c212d;--ln:#2e3441;--tx:#d5dbe3;--mut:#8b93a1;--ac:#2f81f7;color-scheme:dark}
+@media(pointer:coarse){:root{--h:44px}input,select,button{font-size:16px!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+input,select,button,.btn{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:0 8px;font:inherit;min-height:var(--h)}
+input[type=color]{padding:2px;width:var(--h)}input[type=checkbox]{width:22px;height:22px;min-height:0}
+button,.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;user-select:none;touch-action:manipulation}
+button:hover,.btn:hover{border-color:var(--ac)}button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.ib{width:var(--h);padding:0}.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600;padding:0 14px}
+svg{display:block;flex:none}
+#top{background:var(--pn);border-bottom:1px solid var(--ln)}
+#brand{display:flex;align-items:center;gap:8px;padding:6px 8px;font-weight:700;font-size:15px;min-width:0}
+#brand svg{color:var(--ac)}#clock{margin-left:auto;font:400 12px system-ui;font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scroll{display:flex;gap:6px;align-items:center;padding:4px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}.scroll>*{flex:none}
+.sep{width:1px;height:22px;background:var(--ln);margin:0 2px}
+#tfq{display:flex;gap:4px}#tfq button{padding:0 9px;min-width:var(--h)}#tf{width:56px;text-align:center}
+#speedbox{display:flex;align-items:center;gap:6px;width:190px}#spl{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;border:0;padding:0;flex:1;min-width:90px;touch-action:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--ln)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--ac);border:3px solid var(--bg);margin-top:-10px;box-shadow:0 1px 4px #0006}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--ln)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ac);border:3px solid var(--bg)}
+#tools{display:flex;gap:4px}
+#main{flex:1;display:flex;min-height:0;position:relative}
+#cv{flex:1;min-width:0;position:relative;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#side{width:300px;background:var(--pn);border-left:1px solid var(--ln);overflow:auto;padding:8px;-webkit-overflow-scrolling:touch}
+#shead{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin-bottom:6px}
+#tabs{display:flex;gap:4px}#tabs button{flex:1;padding:0 2px}
+.tab{display:none;margin-top:8px}.tab.show{display:block}
+label,.row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}
+.row input[type=text]{width:70px}small{color:var(--mut)}
+.news{border-bottom:1px solid var(--ln);padding:5px 0}
+#scrim{display:none;position:fixed;inset:0;background:#0007;z-index:20}
+@media(max-width:899px){
+  #side{position:fixed;z-index:30;top:0;bottom:0;right:0;width:min(90vw,370px);padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(105%);transition:transform .22s;box-shadow:-8px 0 28px #0005}
+  #side.open{transform:none}body.drawer #scrim{display:block}
+}
+@media(min-width:900px){
+  #top{display:flex;flex-wrap:wrap;align-items:center}.scroll{overflow:visible;flex-wrap:wrap}
+  #menu,#sclose,#scrim{display:none!important}
+}
+</style></head><body>
+<div id="top">
+  <div id="brand"><span data-ic="logo"></span>Meta-Trading<span id="clock"></span><button class="ib" id="menu" title="Settings & indicators" aria-label="Menu"><span data-ic="menu"></span></button></div>
+  <div class="scroll" id="bar">
+    <input type="file" id="file" accept=".csv,.txt" multiple hidden>
+    <label class="btn ib" for="file" title="Load price history (CSV)"><span data-ic="upload"></span></label>
+    <select id="ticker" title="Ticker"></select>
+    <input type="datetime-local" id="start" step="1" title="Start time, in the display timezone">
+    <small id="tzl"></small>
+    <span class="sep"></span>
+    <input id="tf" value="1m" size="4" title="Timeframe: 5s 10s 30s 1m 15m 4h 1d ... (press Enter)">
+    <span id="tfq"></span>
+    <button id="go" class="pri">Start</button>
+  </div>
+  <div class="scroll" id="tbar">
+    <button id="play" class="ib" title="Play / pause (Space)" aria-label="Play or pause"></button>
+    <button id="latest" class="ib" title="Jump to the latest candle (or double-tap the chart)" aria-label="Latest"><span data-ic="latest"></span></button>
+    <div id="speedbox" title="Replay speed (1x = real time)"><span data-ic="speed"></span><input type="range" id="speed" min="0" max="400" step="1" aria-label="Replay speed"><span id="spl"></span></div>
+    <span class="sep"></span>
+    <span id="tools"></span>
+    <button id="lock" class="ib" title="Keep next point level (replaces Shift on touch)" aria-label="Level lock"><span data-ic="lock"></span></button>
+    <span class="sep"></span>
+    <button id="undo" class="ib" title="Undo" aria-label="Undo"><span data-ic="undo"></span></button>
+    <button id="del" class="ib" title="Delete selected drawing (Del)" aria-label="Delete"><span data-ic="trash"></span></button>
+    <button id="clr" class="ib" title="Clear all drawings" aria-label="Clear all"><span data-ic="eraser"></span></button>
+  </div>
+</div>
+<div id="main">
+  <div id="cv"><canvas id="c"></canvas></div>
+  <div id="scrim"></div>
+  <div id="side">
+    <div id="shead">Panel<button class="ib" id="sclose" aria-label="Close"><span data-ic="close"></span></button></div>
+    <div id="tabs"><button data-t="t1">Settings</button><button data-t="t2">Indicators</button><button data-t="t3">Lines</button><button data-t="t4">News</button></div>
+    <div class="tab" id="t1">
+      <label>Theme <select id="sth"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Display timezone <select id="stz"></select></label>
+      <label>Data time offset (h from UTC) <input id="sdo" type="number" step="0.5" style="width:70px"></label>
+      <label>Backfill candles <input id="sbf" type="number" min="0" step="50" style="width:80px"></label>
+      <label>Show grid lines <input type="checkbox" id="sgr"></label>
+      <label>Up / down / drawing colour <span style="display:flex;gap:4px"><input id="sup" type="color"><input id="sdn" type="color"><input id="sdc" type="color"></span></label>
+      <small>Everything here is saved automatically in this browser.</small><br>
+      <button id="reset" style="margin-top:6px">Reset saved settings</button>
+    </div>
+    <div class="tab" id="t2">
+      <label>Fractals <input type="checkbox" id="sfr"></label>
+      <b>Moving averages</b><div id="lma"></div>
+      <b>High / low of period (minutes)</b><div id="lhl"></div>
+    </div>
+    <div class="tab" id="t3">
+      <b>Vertical time lines</b><br><small>Timezone = IANA name (Europe/London, America/New_York, Africa/Kampala). DST is automatic.</small>
+      <div id="lse"></div>
+    </div>
+    <div class="tab" id="t4">
+      <b>Add news</b>
+      <label><input type="datetime-local" id="nt" step="1"><select id="ni"><option>high</option><option>med</option><option>low</option></select></label>
+      <label><input id="nm" placeholder="Headline" style="flex:1;min-width:0"><button id="nadd" class="pri">Add</button></label>
+      <label>Load CSV <input type="file" id="nf" accept=".csv,.txt"></label>
+      <small>CSV: YYYYMMDD,HHMMSS,CUR,IMPACT,TITLE</small><br>
+      <button id="nclr" style="margin-top:6px">Clear news</button>
+      <div id="nl"></div>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body></html>
